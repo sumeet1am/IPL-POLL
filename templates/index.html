@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IPL 2026 Live Poll</title>
+<link href="https://fonts.googleapis.com/css2?family=Teko:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#070b14;--surface:#0e1320;--card:#141928;--border:rgba(255,255,255,0.07);
+  --text:#eef0f6;--muted:#6b7280;--accent:#ff6d00;--accent2:#ffb300;
+  --green:#22c55e;--red:#ef4444;--blue:#3b82f6;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Nunito',sans-serif;min-height:100vh}
+
+/* ── HEADER ── */
+header{
+  background:linear-gradient(160deg,#070b14 0%,#12082a 60%,#070b14 100%);
+  border-bottom:1px solid var(--border);
+  padding:32px 24px 28px;text-align:center;position:relative;overflow:hidden;
+}
+header::before{
+  content:'';position:absolute;top:-100px;left:50%;transform:translateX(-50%);
+  width:600px;height:400px;
+  background:radial-gradient(ellipse,rgba(255,109,0,0.15) 0%,transparent 65%);
+  pointer-events:none;
+}
+header::after{
+  content:'IPL';position:absolute;right:-30px;top:50%;transform:translateY(-50%);
+  font-family:'Teko',sans-serif;font-size:220px;font-weight:700;
+  color:rgba(255,255,255,0.02);line-height:1;pointer-events:none;
+}
+.live-dot{display:inline-flex;align-items:center;gap:6px;background:rgba(239,68,68,0.15);
+  border:1px solid rgba(239,68,68,0.4);color:#f87171;font-size:11px;font-weight:700;
+  letter-spacing:2px;padding:4px 12px;border-radius:20px;margin-bottom:14px;
+}
+.live-dot::before{content:'';width:7px;height:7px;border-radius:50%;background:#ef4444;
+  animation:blink 1.4s ease-in-out infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+h1{font-family:'Teko',sans-serif;font-size:clamp(2.8rem,9vw,5rem);font-weight:700;
+  letter-spacing:3px;line-height:1;
+  background:linear-gradient(135deg,#fff 20%,#ff6d00 60%,#ffb300 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.tagline{color:var(--muted);font-size:14px;margin-top:6px;letter-spacing:0.5px}
+.global-stats{
+  display:flex;justify-content:center;flex-wrap:wrap;gap:24px;
+  margin-top:22px;padding-top:22px;border-top:1px solid var(--border);
+}
+.gstat{text-align:center;}
+.gstat-val{font-family:'Teko',sans-serif;font-size:2rem;font-weight:600;color:var(--accent);line-height:1}
+.gstat-lbl{font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-top:2px}
+
+/* ── NAV TABS ── */
+nav{
+  display:flex;justify-content:center;gap:0;
+  max-width:700px;margin:28px auto 0;padding:0 20px;
+}
+.tab{
+  flex:1;padding:11px 0;text-align:center;cursor:pointer;
+  font-family:'Teko',sans-serif;font-size:1rem;letter-spacing:1.5px;
+  color:var(--muted);border-bottom:2px solid var(--border);
+  transition:color .2s,border-color .2s;
+}
+.tab.active{color:var(--accent);border-color:var(--accent)}
+.tab:hover:not(.active){color:var(--text)}
+
+/* ── CONTENT SECTIONS ── */
+.section{display:none;max-width:1160px;margin:0 auto;padding:28px 20px 60px}
+.section.active{display:block}
+.section-title{
+  font-family:'Teko',sans-serif;font-size:1.5rem;letter-spacing:2px;
+  color:var(--muted);text-transform:uppercase;margin-bottom:22px;
+  display:flex;align-items:center;gap:10px;
+}
+.section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* ── MATCH CARDS ── */
+.matches-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:20px}
+
+.mcard{
+  background:var(--card);border:1px solid var(--border);border-radius:18px;
+  padding:22px 20px 18px;position:relative;overflow:hidden;
+  transition:transform .2s,border-color .2s,box-shadow .2s;
+}
+.mcard:hover{transform:translateY(-4px);border-color:rgba(255,109,0,0.25);
+  box-shadow:0 12px 40px rgba(0,0,0,0.4)}
+.mcard-label{font-size:11px;letter-spacing:2px;color:var(--accent);text-transform:uppercase;
+  font-weight:700;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center}
+.mcard-venue{color:var(--muted);font-weight:400;font-size:10px}
+
+.vs-row{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.tbtn{
+  flex:1;border:none;border-radius:14px;padding:18px 12px 14px;cursor:pointer;
+  color:#fff;display:flex;flex-direction:column;align-items:center;gap:8px;
+  background:linear-gradient(135deg,var(--c1),var(--c2));
+  transition:transform .15s,filter .15s,box-shadow .15s;position:relative;overflow:hidden;
+}
+.tbtn:hover:not(:disabled){transform:scale(1.04);filter:brightness(1.2);
+  box-shadow:0 8px 28px rgba(0,0,0,0.45)}
+.tbtn:disabled{opacity:.5;cursor:not-allowed}
+.tlogo{width:56px;height:56px;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
+.tname{font-family:'Teko',sans-serif;font-size:1.5rem;letter-spacing:1px;font-weight:600}
+.vote-hint{font-size:10px;letter-spacing:1px;opacity:.7;font-weight:600;text-transform:uppercase}
+.vs-mid{display:flex;flex-direction:column;align-items:center;gap:4px;flex-shrink:0}
+.vs-text{font-family:'Teko',sans-serif;font-size:1.4rem;color:var(--muted);font-weight:600}
+
+/* bars */
+.result-bars{display:flex;flex-direction:column;gap:8px}
+.brow{display:flex;align-items:center;gap:8px}
+.blabel{font-size:11px;font-weight:700;width:44px;color:var(--muted);letter-spacing:.5px;flex-shrink:0}
+.btrack{flex:1;background:rgba(255,255,255,0.06);border-radius:999px;height:9px;overflow:hidden}
+.bfill{height:100%;border-radius:999px;transition:width .7s cubic-bezier(.4,0,.2,1);min-width:3px}
+.bpct{font-size:12px;font-weight:700;width:36px;text-align:right;flex-shrink:0}
+.bvotes{text-align:right;font-size:11px;color:var(--muted);margin-top:4px}
+
+.voted-chip{
+  position:absolute;top:14px;right:14px;
+  background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.4);
+  color:#4ade80;font-size:10px;font-weight:700;letter-spacing:2px;
+  padding:3px 9px;border-radius:20px;
+}
+
+/* ── SPECIAL POLLS ── */
+.cat-header{
+  font-family:'Teko',sans-serif;font-size:1.2rem;letter-spacing:2px;color:var(--accent2);
+  margin:28px 0 14px;text-transform:uppercase;display:flex;align-items:center;gap:8px;
+}
+.cat-header span{font-size:1.4rem}
+.specials-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+
+.spoll{
+  background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:18px 16px;position:relative;
+  transition:border-color .2s,transform .2s;
+}
+.spoll:hover{border-color:rgba(255,179,0,0.25);transform:translateY(-2px)}
+.spoll-q{font-size:14px;font-weight:600;margin-bottom:14px;line-height:1.4;padding-right:70px}
+.yn-row{display:flex;gap:8px;margin-bottom:12px}
+.yn-btn{
+  flex:1;border:none;border-radius:10px;padding:9px 0;
+  font-family:'Teko',sans-serif;font-size:1.1rem;letter-spacing:1px;cursor:pointer;
+  font-weight:600;transition:all .15s;
+}
+.yn-yes{background:rgba(34,197,94,0.15);color:#4ade80;border:1px solid rgba(34,197,94,0.3)}
+.yn-yes:hover:not(:disabled){background:rgba(34,197,94,0.3);border-color:#4ade80}
+.yn-no{background:rgba(239,68,68,0.12);color:#f87171;border:1px solid rgba(239,68,68,0.25)}
+.yn-no:hover:not(:disabled){background:rgba(239,68,68,0.25);border-color:#ef4444}
+.yn-btn:disabled{opacity:.45;cursor:not-allowed}
+.sresult{display:flex;flex-direction:column;gap:5px}
+.srow{display:flex;align-items:center;gap:7px}
+.slabel{font-size:11px;font-weight:700;width:28px;flex-shrink:0}
+.slabel.yes{color:#4ade80}.slabel.no{color:#f87171}
+.strack{flex:1;background:rgba(255,255,255,0.06);border-radius:999px;height:7px;overflow:hidden}
+.sfill-yes{height:100%;border-radius:999px;background:linear-gradient(90deg,#16a34a,#4ade80);transition:width .6s ease}
+.sfill-no{height:100%;border-radius:999px;background:linear-gradient(90deg,#991b1b,#f87171);transition:width .6s ease}
+.spct{font-size:11px;font-weight:700;width:32px;text-align:right;flex-shrink:0}
+.svotes{text-align:right;font-size:10px;color:var(--muted);margin-top:3px}
+.svoted-chip{
+  position:absolute;top:12px;right:12px;
+  background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.3);
+  color:#4ade80;font-size:9px;font-weight:700;letter-spacing:1.5px;
+  padding:2px 7px;border-radius:20px;
+}
+
+/* ── STATS TAB ── */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-bottom:32px}
+.stat-card{
+  background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:22px 18px;text-align:center;
+}
+.stat-icon{font-size:2rem;margin-bottom:10px}
+.stat-val{font-family:'Teko',sans-serif;font-size:2.8rem;font-weight:700;
+  background:linear-gradient(135deg,#fff,var(--accent));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1}
+.stat-lbl{font-size:12px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-top:4px}
+
+.leaderboard{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:20px}
+.lb-header{padding:14px 18px;background:rgba(255,109,0,0.08);border-bottom:1px solid var(--border);
+  font-family:'Teko',sans-serif;font-size:1.1rem;letter-spacing:2px;color:var(--accent);text-transform:uppercase}
+.lb-row{display:flex;align-items:center;gap:14px;padding:12px 18px;border-bottom:1px solid var(--border)}
+.lb-row:last-child{border-bottom:none}
+.lb-rank{font-family:'Teko',sans-serif;font-size:1.5rem;font-weight:700;color:var(--muted);width:28px;flex-shrink:0}
+.lb-rank.gold{color:#ffb300}.lb-rank.silver{color:#94a3b8}.lb-rank.bronze{color:#cd7c48}
+.lb-info{flex:1}
+.lb-name{font-weight:700;font-size:14px}
+.lb-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.lb-votes{font-family:'Teko',sans-serif;font-size:1.4rem;color:var(--accent)}
+
+.team-table{width:100%;border-collapse:collapse;font-size:13px}
+.team-table th{text-align:left;padding:10px 14px;font-size:11px;letter-spacing:1.5px;
+  color:var(--muted);text-transform:uppercase;border-bottom:1px solid var(--border)}
+.team-table td{padding:11px 14px;border-bottom:1px solid rgba(255,255,255,0.04)}
+.team-table tr:last-child td{border-bottom:none}
+.team-table tr:hover td{background:rgba(255,255,255,0.03)}
+.team-dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:6px;flex-shrink:0}
+.mini-bar-wrap{display:flex;align-items:center;gap:6px}
+.mini-bar{height:6px;border-radius:999px;min-width:2px;transition:width .6s}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(80px);
+  background:rgba(34,197,94,0.95);color:#fff;padding:11px 22px;border-radius:30px;
+  font-weight:700;font-size:13px;letter-spacing:.5px;
+  transition:transform .3s cubic-bezier(.34,1.56,.64,1);z-index:999;pointer-events:none;
+}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast.error{background:rgba(239,68,68,0.95)}
+
+/* ── FOOTER ── */
+footer{text-align:center;padding:20px;font-size:12px;color:var(--muted);
+  border-top:1px solid var(--border);}
+
+/* ── RESPONSIVE ── */
+@media(max-width:480px){
+  .tbtn{padding:14px 8px 12px}.tlogo{width:44px;height:44px}.tname{font-size:1.2rem}
+  .gstat-val{font-size:1.5rem}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="live-dot">LIVE POLL</div>
+  <h1>IPL 2026</h1>
+  <p class="tagline">Vote on match winners · Special predictions · Live results</p>
+  <div class="global-stats">
+    <div class="gstat"><div class="gstat-val" id="g-total">0</div><div class="gstat-lbl">Total Votes</div></div>
+    <div class="gstat"><div class="gstat-val" id="g-match">0</div><div class="gstat-lbl">Match Votes</div></div>
+    <div class="gstat"><div class="gstat-val" id="g-special">0</div><div class="gstat-lbl">Special Votes</div></div>
+    <div class="gstat"><div class="gstat-val">5</div><div class="gstat-lbl">Matches</div></div>
+    <div class="gstat"><div class="gstat-val">20</div><div class="gstat-lbl">Predictions</div></div>
+  </div>
+</header>
+
+<nav>
+  <div class="tab active" onclick="switchTab('matches',this)">🏏 Matches</div>
+  <div class="tab" onclick="switchTab('specials',this)">⚡ Predictions</div>
+  <div class="tab" onclick="switchTab('stats',this)">📊 Stats</div>
+</nav>
+
+<!-- ═══════════ MATCHES TAB ═══════════ -->
+<section id="tab-matches" class="section active">
+  <p class="section-title">Pick the Winner</p>
+  <div class="matches-grid" id="matches-grid"></div>
+</section>
+
+<!-- ═══════════ SPECIALS TAB ═══════════ -->
+<section id="tab-specials" class="section">
+  <p class="section-title">Special Predictions</p>
+  <div id="specials-container"></div>
+</section>
+
+<!-- ═══════════ STATS TAB ═══════════ -->
+<section id="tab-stats" class="section">
+  <p class="section-title">Live Statistics</p>
+
+  <div class="stats-grid" id="stats-grid">
+    <div class="stat-card"><div class="stat-icon">🗳️</div><div class="stat-val" id="s-total">0</div><div class="stat-lbl">Total Votes Cast</div></div>
+    <div class="stat-card"><div class="stat-icon">🏟️</div><div class="stat-val" id="s-match">0</div><div class="stat-lbl">Match Votes</div></div>
+    <div class="stat-card"><div class="stat-icon">🔮</div><div class="stat-val" id="s-special">0</div><div class="stat-lbl">Prediction Votes</div></div>
+    <div class="stat-card"><div class="stat-icon">🔥</div><div class="stat-val" id="s-hottest">—</div><div class="stat-lbl">Hottest Poll</div></div>
+  </div>
+
+  <div class="leaderboard" id="match-leaderboard">
+    <div class="lb-header">🏆 Most Voted Matches</div>
+    <div id="lb-rows">Loading...</div>
+  </div>
+
+  <p class="section-title" style="margin-top:28px">Team Support Breakdown</p>
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden">
+    <table class="team-table" id="team-table">
+      <thead><tr>
+        <th>Team</th><th>Votes</th><th>Support %</th><th>Visual</th>
+      </tr></thead>
+      <tbody id="team-tbody"></tbody>
+    </table>
+  </div>
+</section>
+
+<div class="toast" id="toast">✓ Vote recorded!</div>
+<footer>IPL 2026 Live Poll · Built with Python FastAPI · No login needed</footer>
+
+<script>
+const TEAM_CFG = {
+  MI:  {c1:"#004BA0",c2:"#00B2E3",logo:"https://upload.wikimedia.org/wikipedia/en/c/cd/Mumbai_Indians_Logo.svg"},
+  CSK: {c1:"#F5A800",c2:"#0080FF",logo:"https://upload.wikimedia.org/wikipedia/en/2/2b/Chennai_Super_Kings_Logo.svg"},
+  RCB: {c1:"#CC0000",c2:"#000000",logo:"https://upload.wikimedia.org/wikipedia/en/2/2a/Royal_Challengers_Bangalore_2020.svg"},
+  KKR: {c1:"#3A225D",c2:"#B3A123",logo:"https://upload.wikimedia.org/wikipedia/en/4/4c/Kolkata_Knight_Riders_Logo.svg"},
+  DC:  {c1:"#17479E",c2:"#EF1C25",logo:"https://upload.wikimedia.org/wikipedia/en/f/f5/Delhi_Capitals_Logo.svg"},
+  SRH: {c1:"#FF822A",c2:"#1B1B1B",logo:"https://upload.wikimedia.org/wikipedia/en/8/81/Sunrisers_Hyderabad.svg"},
+  GT:  {c1:"#1C1C1C",c2:"#C8A951",logo:"https://upload.wikimedia.org/wikipedia/en/0/09/Gujarat_Titans_Logo.svg"},
+  LSG: {c1:"#A72056",c2:"#FECC02",logo:"https://upload.wikimedia.org/wikipedia/en/9/9f/Lucknow_Super_Giants_Logo.svg"},
+  PBKS:{c1:"#AA4545",c2:"#D4AF37",logo:"https://upload.wikimedia.org/wikipedia/en/3/3b/Punjab_Kings_Logo.svg"},
+  RR:  {c1:"#EA1A85",c2:"#254AA5",logo:"https://upload.wikimedia.org/wikipedia/en/6/60/Rajasthan_Royals_Logo.svg"},
+};
+
+const CAT_META = {
+  batting: {icon:"🏏", label:"Batting Predictions"},
+  bowling: {icon:"🎳", label:"Bowling Predictions"},
+  season:  {icon:"🏆", label:"Season Predictions"},
+  moments: {icon:"⚡", label:"Match Moments"},
+};
+
+let globalData = null;
+
+function getVoted() { try{return JSON.parse(localStorage.getItem("ipl26_voted")||"{}")}catch{return{}} }
+function markVoted(key) { const v=getVoted(); v[key]=true; localStorage.setItem("ipl26_voted",JSON.stringify(v)) }
+function hasVoted(key) { return !!getVoted()[key] }
+
+function showToast(msg, err=false) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.className = "toast"+(err?" error":"");
+  t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"), 2800);
+}
+
+function switchTab(id, el) {
+  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+  document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+  el.classList.add("active");
+  document.getElementById("tab-"+id).classList.add("active");
+  if(id==="stats") refreshStats();
+}
+
+// ── RENDER MATCHES ───────────────────────────────────────────────────────────
+function renderMatches(data) {
+  const grid = document.getElementById("matches-grid");
+  grid.innerHTML = "";
+  Object.entries(data.matches).forEach(([mid, m]) => {
+    const t1 = TEAM_CFG[m.team1]||{c1:"#333",c2:"#555"};
+    const t2 = TEAM_CFG[m.team2]||{c1:"#333",c2:"#555"};
+    const voted = hasVoted("m_"+mid);
+    const total = m.t1+m.t2;
+    const p1 = total ? Math.round(m.t1/total*100) : 50;
+    const p2 = total ? 100-p1 : 50;
+    const parts = m.label.split("–");
+    const matchTitle = parts[0]?.trim()||m.label;
+    const venue = parts[1]?.trim()||"";
+
+    const card = document.createElement("div");
+    card.className = "mcard"; card.id = "mcard-"+mid;
+    card.innerHTML = `
+      ${voted?'<div class="voted-chip">✓ VOTED</div>':""}
+      <div class="mcard-label">
+        <span>${matchTitle}</span>
+        <span class="mcard-venue">${venue}</span>
+      </div>
+      <div class="vs-row">
+        <button class="tbtn" style="--c1:${t1.c1};--c2:${t1.c2}" id="tb-${mid}-t1"
+          onclick="voteMatch('${mid}','t1','${m.team1}')" ${voted?"disabled":""}>
+          <img class="tlogo" src="${t1.logo||''}" onerror="this.style.display='none'" alt="${m.team1}">
+          <span class="tname">${m.team1}</span>
+          <span class="vote-hint">${voted?"":"TAP TO VOTE"}</span>
+        </button>
+        <div class="vs-mid"><span class="vs-text">VS</span></div>
+        <button class="tbtn" style="--c1:${t2.c1};--c2:${t2.c2}" id="tb-${mid}-t2"
+          onclick="voteMatch('${mid}','t2','${m.team2}')" ${voted?"disabled":""}>
+          <img class="tlogo" src="${t2.logo||''}" onerror="this.style.display='none'" alt="${m.team2}">
+          <span class="tname">${m.team2}</span>
+          <span class="vote-hint">${voted?"":"TAP TO VOTE"}</span>
+        </button>
+      </div>
+      <div class="result-bars">
+        <div class="brow">
+          <span class="blabel">${m.team1}</span>
+          <div class="btrack"><div class="bfill" id="bf1-${mid}" style="width:${p1}%;background:${t1.c1}"></div></div>
+          <span class="bpct" id="bp1-${mid}">${p1}%</span>
+        </div>
+        <div class="brow">
+          <span class="blabel">${m.team2}</span>
+          <div class="btrack"><div class="bfill" id="bf2-${mid}" style="width:${p2}%;background:${t2.c1}"></div></div>
+          <span class="bpct" id="bp2-${mid}">${p2}%</span>
+        </div>
+        <div class="bvotes" id="bv-${mid}">${total} vote${total!==1?"s":""}</div>
+      </div>`;
+    grid.appendChild(card);
+  });
+}
+
+async function voteMatch(mid, team, teamName) {
+  if(hasVoted("m_"+mid)) return;
+  try {
+    const r = await fetch(`/api/vote/match/${mid}/${team}`, {method:"POST"});
+    const d = await r.json();
+    if(d.error){showToast("Error: "+d.error,true);return;}
+    markVoted("m_"+mid);
+    // update bars
+    document.getElementById(`bf1-${mid}`).style.width=d.pct1+"%";
+    document.getElementById(`bf2-${mid}`).style.width=d.pct2+"%";
+    document.getElementById(`bp1-${mid}`).textContent=d.pct1+"%";
+    document.getElementById(`bp2-${mid}`).textContent=d.pct2+"%";
+    document.getElementById(`bv-${mid}`).textContent=d.total+" vote"+(d.total!==1?"s":"");
+    document.getElementById(`tb-${mid}-t1`).disabled=true;
+    document.getElementById(`tb-${mid}-t2`).disabled=true;
+    const card = document.getElementById("mcard-"+mid);
+    if(!card.querySelector(".voted-chip")){
+      const chip=document.createElement("div"); chip.className="voted-chip"; chip.textContent="✓ VOTED"; card.appendChild(chip);
+    }
+    showToast(`✓ Voted for ${teamName}!`);
+    updateGlobalStats();
+  } catch(e){showToast("Network error",true)}
+}
+
+// ── RENDER SPECIALS ──────────────────────────────────────────────────────────
+function renderSpecials(data) {
+  const container = document.getElementById("specials-container");
+  container.innerHTML = "";
+  const bycat = {};
+  Object.entries(data.special).forEach(([sid, p]) => {
+    if(!bycat[p.category]) bycat[p.category] = [];
+    bycat[p.category].push([sid, p]);
+  });
+  Object.entries(CAT_META).forEach(([cat, meta]) => {
+    if(!bycat[cat]) return;
+    const header = document.createElement("div");
+    header.className = "cat-header";
+    header.innerHTML = `<span>${meta.icon}</span>${meta.label}`;
+    container.appendChild(header);
+    const grid = document.createElement("div");
+    grid.className = "specials-grid";
+    bycat[cat].forEach(([sid, p]) => {
+      const voted = hasVoted("s_"+sid);
+      const total = p.yes+p.no;
+      const py = total ? Math.round(p.yes/total*100) : 50;
+      const pn = total ? 100-py : 50;
+      const div = document.createElement("div");
+      div.className="spoll"; div.id="spoll-"+sid;
+      div.innerHTML = `
+        ${voted?'<div class="svoted-chip">✓ VOTED</div>':""}
+        <div class="spoll-q">${p.label}</div>
+        <div class="yn-row">
+          <button class="yn-btn yn-yes" onclick="voteSpecial('${sid}','yes')" ${voted?"disabled":""}>
+            👍 YES
+          </button>
+          <button class="yn-btn yn-no" onclick="voteSpecial('${sid}','no')" ${voted?"disabled":""}>
+            👎 NO
+          </button>
+        </div>
+        <div class="sresult">
+          <div class="srow">
+            <span class="slabel yes">YES</span>
+            <div class="strack"><div class="sfill-yes" id="sy-${sid}" style="width:${py}%"></div></div>
+            <span class="spct" id="syp-${sid}" style="color:#4ade80">${py}%</span>
+          </div>
+          <div class="srow">
+            <span class="slabel no">NO</span>
+            <div class="strack"><div class="sfill-no" id="sn-${sid}" style="width:${pn}%"></div></div>
+            <span class="spct" id="snp-${sid}" style="color:#f87171">${pn}%</span>
+          </div>
+          <div class="svotes" id="sv-${sid}">${total} vote${total!==1?"s":""}</div>
+        </div>`;
+      grid.appendChild(div);
+    });
+    container.appendChild(grid);
+  });
+}
+
+async function voteSpecial(sid, choice) {
+  if(hasVoted("s_"+sid)) return;
+  try {
+    const r = await fetch(`/api/vote/special/${sid}/${choice}`, {method:"POST"});
+    const d = await r.json();
+    if(d.error){showToast("Error: "+d.error,true);return;}
+    markVoted("s_"+sid);
+    document.getElementById(`sy-${sid}`).style.width=d.pct_yes+"%";
+    document.getElementById(`sn-${sid}`).style.width=d.pct_no+"%";
+    document.getElementById(`syp-${sid}`).textContent=d.pct_yes+"%";
+    document.getElementById(`snp-${sid}`).textContent=d.pct_no+"%";
+    document.getElementById(`sv-${sid}`).textContent=d.total+" vote"+(d.total!==1?"s":"");
+    const poll = document.getElementById("spoll-"+sid);
+    poll.querySelectorAll(".yn-btn").forEach(b=>b.disabled=true);
+    if(!poll.querySelector(".svoted-chip")){
+      const chip=document.createElement("div"); chip.className="svoted-chip"; chip.textContent="✓ VOTED"; poll.appendChild(chip);
+    }
+    const emoji = choice==="yes" ? "👍" : "👎";
+    showToast(`${emoji} Vote recorded!`);
+    updateGlobalStats();
+  } catch(e){showToast("Network error",true)}
+}
+
+// ── GLOBAL STATS COUNTER ─────────────────────────────────────────────────────
+async function updateGlobalStats() {
+  try {
+    const r = await fetch("/api/data");
+    const d = await r.json();
+    document.getElementById("g-total").textContent  = d.stats.total_votes;
+    document.getElementById("g-match").textContent  = d.stats.match_votes;
+    document.getElementById("g-special").textContent= d.stats.special_votes;
+  } catch{}
+}
+
+// ── STATS TAB ────────────────────────────────────────────────────────────────
+async function refreshStats() {
+  try {
+    const r = await fetch("/api/data");
+    const data = await r.json();
+    document.getElementById("s-total").textContent   = data.stats.total_votes;
+    document.getElementById("s-match").textContent   = data.stats.match_votes;
+    document.getElementById("s-special").textContent = data.stats.special_votes;
+
+    // Hottest poll
+    let maxV=0, hotName="—";
+    Object.values(data.matches).forEach(m=>{const v=m.t1+m.t2;if(v>maxV){maxV=v;hotName=m.label.split("–")[0].trim();}});
+    Object.values(data.special).forEach(p=>{const v=p.yes+p.no;if(v>maxV){maxV=v;hotName=p.label.substring(0,20)+"…";}});
+    document.getElementById("s-hottest").textContent = hotName;
+
+    // Leaderboard
+    const sorted = Object.entries(data.matches)
+      .map(([id,m])=>({...m, id, total:m.t1+m.t2}))
+      .sort((a,b)=>b.total-a.total);
+    const ranks = ["gold","silver","bronze"];
+    document.getElementById("lb-rows").innerHTML = sorted.map((m,i)=>{
+      const t1 = TEAM_CFG[m.team1]||{c1:"#888"};
+      const t2 = TEAM_CFG[m.team2]||{c1:"#888"};
+      return `<div class="lb-row">
+        <span class="lb-rank ${ranks[i]||""}">${i+1}</span>
+        <div class="lb-info">
+          <div class="lb-name">${m.team1} vs ${m.team2}</div>
+          <div class="lb-sub">${m.label.split("–")[1]?.trim()||""}</div>
+        </div>
+        <span class="lb-votes">${m.total} votes</span>
+      </div>`;
+    }).join("");
+
+    // Team support table
+    const teamVotes = {};
+    Object.values(data.matches).forEach(m=>{
+      teamVotes[m.team1] = (teamVotes[m.team1]||0) + m.t1;
+      teamVotes[m.team2] = (teamVotes[m.team2]||0) + m.t2;
+    });
+    const tvTotal = Object.values(teamVotes).reduce((a,b)=>a+b,0)||1;
+    const tvSorted = Object.entries(teamVotes).sort((a,b)=>b[1]-a[1]);
+    const maxTV = Math.max(...tvSorted.map(x=>x[1]),1);
+    document.getElementById("team-tbody").innerHTML = tvSorted.map(([team,v])=>{
+      const cfg = TEAM_CFG[team]||{c1:"#888"};
+      const pct = Math.round(v/tvTotal*100);
+      const barW = Math.round(v/maxTV*100);
+      return `<tr>
+        <td><span class="team-dot" style="background:${cfg.c1}"></span><strong>${team}</strong></td>
+        <td><strong>${v}</strong></td>
+        <td>${pct}%</td>
+        <td><div class="mini-bar-wrap">
+          <div class="mini-bar" style="width:${barW}%;background:${cfg.c1};height:8px;border-radius:4px"></div>
+        </div></td>
+      </tr>`;
+    }).join("");
+  } catch(e){console.error(e)}
+}
+
+// ── INIT ─────────────────────────────────────────────────────────────────────
+async function init() {
+  try {
+    const r = await fetch("/api/data");
+    const data = await r.json();
+    globalData = data;
+    renderMatches(data);
+    renderSpecials(data);
+    document.getElementById("g-total").textContent   = data.stats.total_votes;
+    document.getElementById("g-match").textContent   = data.stats.match_votes;
+    document.getElementById("g-special").textContent = data.stats.special_votes;
+  } catch(e){ console.error("Failed to load data",e) }
+}
+
+// Auto-refresh stats every 30s
+setInterval(updateGlobalStats, 30000);
+init();
+</script>
+</body>
+</html>
